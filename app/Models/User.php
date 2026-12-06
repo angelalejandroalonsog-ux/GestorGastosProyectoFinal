@@ -55,4 +55,7 @@ class User extends Authenticatable
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
     }
+    public function gastos(){
+        return $this->hasMany(Gasto::class);
+    }
 }
