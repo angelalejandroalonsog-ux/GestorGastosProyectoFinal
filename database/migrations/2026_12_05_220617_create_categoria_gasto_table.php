@@ -10,20 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('categoria_gasto', function (Blueprint $table) {
+    {
+        Schema::create('categoria_gasto', function (Blueprint $table) {
 
-        $table->foreignId('categoria_id')
-            ->constrained('categorias')
-            ->cascadeOnDelete();
+            $table->foreignId('categoria_id')
+                ->constrained('categorias')
+                ->cascadeOnDelete();
 
-        $table->foreignId('gasto_id')
-            ->constrained('gastos')
-            ->cascadeOnDelete();
+            $table->foreignId('gasto_id')
+                ->constrained('gastos')
+                ->cascadeOnDelete();
 
-        $table->primary(['categoria_id', 'gasto_id']);
-    });
-}
+            $table->primary(['categoria_id', 'gasto_id']);
+        });
+    }
 
     /**
      * Reverse the migrations.

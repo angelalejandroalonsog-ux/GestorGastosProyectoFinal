@@ -1,9 +1,14 @@
 <?php
+
 namespace Database\Factories;
 
+use App\Models\Gasto;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
+/**
+ * @extends Factory<Gasto>
+ */
 class GastoFactory extends Factory
 {
     public function definition(): array

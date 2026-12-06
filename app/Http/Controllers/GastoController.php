@@ -3,16 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Mail\ReporteGastos;
-use Illuminate\Support\Facades\Mail;
-use App\Models\Gasto;
 use App\Models\Categoria;
+use App\Models\Gasto;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GastoController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $gastos = Gasto::where('user_id', auth()->id())
             ->with('categorias')
@@ -22,15 +27,15 @@ class GastoController extends Controller
         return view('gastos.index', compact('gastos'));
     }
 
-    public function create()
+    public function create(): View
     {
         $categorias = Categoria::orderBy('nombre')->get();
-        $gasto = new Gasto();
+        $gasto = new Gasto;
 
         return view('gastos.create', compact('categorias', 'gasto'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $datos = $this->validar($request);
 
@@ -51,7 +56,7 @@ class GastoController extends Controller
             ->with('success', 'Gasto registrado correctamente.');
     }
 
-    public function show(Gasto $gasto)
+    public function show(Gasto $gasto): View
     {
         Gate::authorize('view', $gasto);
 
@@ -60,7 +65,7 @@ class GastoController extends Controller
         return view('gastos.show', compact('gasto'));
     }
 
-    public function edit(Gasto $gasto)
+    public function edit(Gasto $gasto): View
     {
         Gate::authorize('update', $gasto);
 
@@ -70,7 +75,7 @@ class GastoController extends Controller
         return view('gastos.edit', compact('gasto', 'categorias'));
     }
 
-    public function update(Request $request, Gasto $gasto)
+    public function update(Request $request, Gasto $gasto): RedirectResponse
     {
         Gate::authorize('update', $gasto);
 
@@ -98,7 +103,7 @@ class GastoController extends Controller
             ->with('success', 'Gasto actualizado correctamente.');
     }
 
-    public function destroy(Gasto $gasto)
+    public function destroy(Gasto $gasto): RedirectResponse
     {
         Gate::authorize('delete', $gasto);
 
@@ -114,8 +119,7 @@ class GastoController extends Controller
             ->with('success', 'Gasto eliminado correctamente.');
     }
 
-    
-    public function imagen(Gasto $gasto)
+    public function imagen(Gasto $gasto): Response|BinaryFileResponse|StreamedResponse
     {
         Gate::authorize('view', $gasto);
 
@@ -130,7 +134,9 @@ class GastoController extends Controller
         return response()->file($ruta);
     }
 
-
+    /**
+     * @return array<string, mixed>
+     */
     private function validar(Request $request): array
     {
         return $request->validate([
@@ -144,7 +150,7 @@ class GastoController extends Controller
         ]);
     }
 
-    public function enviarReporte(Request $request)
+    public function enviarReporte(Request $request): RedirectResponse
     {
         $usuario = $request->user();
 
@@ -157,9 +163,10 @@ class GastoController extends Controller
             ->orderBy('fecha', 'desc')
             ->get();
 
-        $total = $gastos->sum('monto');
+        $total = (float) $gastos->sum('monto');
 
-        $mes = $fecha->locale('es')->translatedFormat('F Y');
+        $fecha->locale('es');
+        $mes = $fecha->translatedFormat('F Y');
 
         Mail::to($usuario->email)->send(
             new ReporteGastos(
@@ -173,5 +180,4 @@ class GastoController extends Controller
         return redirect()->route('gastos.index')
             ->with('success', 'Reporte mensual generado correctamente.');
     }
-
 }

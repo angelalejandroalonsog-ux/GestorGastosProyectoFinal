@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $usuario = $request->user();
 
         $fecha = now('America/Mexico_City');
 
-        $mes = $fecha->locale('es')->translatedFormat('F Y');
+        $fecha->locale('es');
+        $mes = $fecha->translatedFormat('F Y');
 
         $gastos = $usuario->gastos()
             ->with('categorias')
@@ -34,7 +36,7 @@ class DashboardController extends Controller
 
             foreach ($gasto->categorias as $categoria) {
 
-                if (!isset($porCategoria[$categoria->nombre])) {
+                if (! isset($porCategoria[$categoria->nombre])) {
                     $porCategoria[$categoria->nombre] = 0;
                 }
 
